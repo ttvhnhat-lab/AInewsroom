@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Từ Liquid Content Đến Agentic Newsroom</title>
+
+    <!-- Reveal.js core CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.css">
+    
+    <!-- Theme -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/theme/black.min.css">
+
+    <!-- Google Fonts: Be Vietnam Pro & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Premium Cyber/Tech Theme Styling -->
+    <style>
+        :root {
+            --bg-color: #060913;
+            --card-bg: rgba(13, 20, 38, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            
+            --neon-cyan: #00f2fe;
+            --neon-blue: #0076FF;
+            --neon-purple: #bd00ff;
+            --neon-pink: #ff007c;
+            
+            --grad-primary: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
+            --grad-accent: linear-gradient(135deg, #bd00ff 0%, #ff007c 100%);
+            --grad-text: linear-gradient(to right, #ffffff, #a5b4fc);
+            
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+        }
+
+        .reveal {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 242, 254, 0.07) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(189, 0, 255, 0.08) 0px, transparent 50%);
+        }
+
+        /* Slide titles and headings */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-weight: 800;
+            text-transform: none;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        .reveal h1 {
+            font-size: 2.4em;
+            line-height: 1.15;
+            background: linear-gradient(135deg, #ffffff 30%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 2px 20px rgba(0, 242, 254, 0.2));
+        }
+
+        .reveal h2 {
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffffff 40%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .reveal h3 {
+            font-size: 1.2em;
+            font-weight: 500;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+        }
+
+        .reveal p, .reveal li {
+            color: var(--text-main);
+            font-size: 0.85em;
+            line-height: 1.5;
+        }
+
+        .reveal em {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Glassmorphic Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: var(--grad-primary);
+            opacity: 0.8;
+        }
+
+        .glass-card.accent::before {
+            background: var(--grad-accent);
+        }
+
+        .glass-card h4 {
+            font-size: 1.05em;
+            margin-bottom: 10px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Message/Quote boxes */
+        .quote-glow {
+            background: rgba(0, 242, 254, 0.03);
+            border: 1px solid rgba(0, 242, 254, 0.15);
+            border-radius: 12px;
+            padding: 24px;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: #ffffff;
+            box-shadow: 0 0 30px rgba(0, 242, 254, 0.05);
+            position: relative;
+        }
+
+        /* Flow list & badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 0.72em;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            transition: all 0.3s ease;
+        }
+
+        .badge.active {
+            background: rgba(0, 242, 254, 0.1);
+            border-color: rgba(0, 242, 254, 0.4);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .badge.highlight {
+            background: rgba(255, 0, 124, 0.10);
+            border-color: rgba(255, 0, 124, 0.4);
+            color: var(--neon-pink);
+            box-shadow: 0 0 15px rgba(255, 0, 124, 0.15);
+        }
+
+        .arrow-indicator {
+            color: var(--text-muted);
+            font-weight: 300;
+            margin: 0 8px;
+            font-size: 1.2em;
+            vertical-align: middle;
+        }
+
+        /* Flex Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Custom Bullet List */
+        .reveal ul.custom-list {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .reveal ul.custom-list li {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .reveal ul.custom-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--neon-cyan);
+            font-weight: 800;
+            text-shadow: 0 0 8px var(--neon-cyan);
+        }
+
+        .reveal ul.custom-list.accent li::before {
+            color: var(--neon-pink);
+            text-shadow: 0 0 8px var(--neon-pink);
+        }
+
+        /* Images style */
+        .img-container {
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .img-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.6);
+            pointer-events: none;
+        }
+
+        .slide-img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        /* Timelines / Processes */
+        .process-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .process-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 10px 16px;
+            border-radius: 12px;
+        }
+
+        .step-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--grad-primary);
+            color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.8em;
+        }
+
+        .step-num.accent {
+            background: var(--grad-accent);
+            color: #fff;
+        }
+
+        /* Lucide Icon Colors */
+        .icon-cyan { color: var(--neon-cyan); filter: drop-shadow(0 0 8px rgba(0, 242, 254, 0.5)); }
+        .icon-pink { color: var(--neon-pink); filter: drop-shadow(0 0 8px rgba(255, 0, 124, 0.5)); }
+        .icon-purple { color: var(--neon-purple); filter: drop-shadow(0 0 8px rgba(189, 0, 255, 0.5)); }
+        
+        /* Reveal Slide Layout fixes */
+        .slides {
+            width: 1150px !important;
+            height: 820px !important;
+        }
+
+        /* Math formula in tech style */
+        .tech-formula {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-family: 'Be Vietnam Pro', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 16px;
+            margin: 30px auto;
+        }
+
+        .formula-term {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 10px 18px;
+            border-radius: 8px;
+            color: #fff;
+        }
+
+        .formula-term.result {
+            background: var(--grad-accent);
+            border: none;
+            color: white;
+            box-shadow: 0 0 25px rgba(255, 0, 124, 0.3);
+        }
+
+        .formula-operator {
+            color: var(--neon-cyan);
+            font-size: 1.4em;
+        }
+    </style>
+</head>
+<body>
+    <div class="reveal">
+        <div class="slides">
+
+            <!-- SLIDE 1 -->
+            <section data-transition="zoom">
+                <div style="margin-bottom: 20px;">
+                    <i data-lucide="cpu" class="icon-cyan" style="width: 50px; height: 50px;"></i>
+                </div>
+                <h1>TỪ LIQUID CONTENT<br><span style="color: #ffffff;">ĐẾN</span> AGENTIC NEWSROOM</h1>
+                <h3 style="margin-bottom: 40px; font-weight: 400; letter-spacing: 1px;">Chuyển đổi số báo chí trong kỷ nguyên AI</h3>
+                
+                <div class="glass-card" style="max-width: 700px; margin: 0 auto 40px; text-align: center;">
+                    <p style="margin: 0; font-size: 1.05em; font-style: italic; color: var(--text-muted);">
+                        "Content is no longer a product. <span class="highlight-text" style="color: var(--neon-cyan); font-weight: 700; font-style: normal; text-shadow: 0 0 10px rgba(0, 242, 254, 0.3);">Content becomes a living ecosystem.</span>"
+                    </p>
+                </div>
+                
+                <div class="fragment" style="margin-top: 30px;">
+                    <p style="font-size:0.7em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 15px;">Dòng chảy nội dung</p>
+                    <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <span class="badge">Website</span>
+                        <span class="arrow-indicator">→</span>
+                        <span class="badge">Social</span>
+                        <span class="arrow-indicator">→</span>
+                        <span class="badge">Podcast</span>
+                        <span class="arrow-indicator">→</span>
+                        <span class="badge">Video</span>
+                        <span class="arrow-indicator">→</span>
+                        <span class="badge active">AI Agent</span>
+                        <span class="arrow-indicator">→</span>
+                        <span class="badge highlight">Cá nhân hóa</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 2 -->
+            <section data-transition="slide-in fade-out">
+                <h2>Báo chí đang thay đổi như thế nào?</h2>
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="process-flow">
+                        <div class="process-step fragment" data-fragment-index="1">
+                            <div class="step-num">1</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; color: #fff;">Print First</div>
+                                <span style="font-size: 0.75em; color: var(--text-muted);">Kỷ nguyên báo in truyền thống</span>
+                            </div>
+                        </div>
+                        <div class="process-step fragment" data-fragment-index="2">
+                            <div class="step-num">2</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; color: #fff;">Digital First</div>
+                                <span style="font-size: 0.75em; color: var(--text-muted);">Chuyển dịch sang báo điện tử & app</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="process-flow">
+                        <div class="process-step fragment" data-fragment-index="3">
+                            <div class="step-num">3</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; color: #fff;">Audience First</div>
+                                <span style="font-size: 0.75em; color: var(--text-muted);">Tập trung vào trải nghiệm & độc giả</span>
+                            </div>
+                        </div>
+                        <div class="process-step fragment accent" data-fragment-index="4">
+                            <div class="step-num accent">4</div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; color: var(--neon-pink);">AI First</div>
+                                <span style="font-size: 0.75em; color: var(--text-muted);">Tự động hóa thông minh & cá nhân hóa</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quote-glow fragment" style="margin-top: 40px;" data-fragment-index="5">
+                    <div style="display: flex; gap: 20px; align-items: center;">
+                        <i data-lucide="message-square-code" class="icon-cyan" style="width: 40px; height: 40px; flex-shrink: 0;"></i>
+                        <div style="text-align: left; font-size: 0.9em; line-height: 1.5;">
+                            Trước đây báo chí <strong style="color: var(--neon-cyan);">sản xuất tin bài</strong>. 
+                            Hiện nay báo chí <strong style="color: var(--neon-cyan);">tạo ra trải nghiệm thông tin</strong>. 
+                            Tương lai báo chí <strong style="color: var(--neon-pink);">tạo ra các cuộc đối thoại thông minh</strong>.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 3 -->
+            <section data-transition="slide-in fade-out">
+                <h2>Liquid Content là gì?</h2>
+                <div class="grid-2" style="margin-top: 20px;">
+                    <!-- Left: Coca Cola definition & Concept -->
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px;">
+                        <div>
+                            <div style="font-size: 0.75em; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;">
+                                <i data-lucide="award" class="icon-cyan" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i> Khái niệm của Coca-Cola
+                            </div>
+                            <p style="margin: 0; font-size: 0.9em; line-height: 1.5; color: #fff;">
+                                Là nội dung có khả năng <strong style="color: var(--neon-cyan);">thích nghi, tái cấu trúc, tái phân phối</strong> và <strong style="color: var(--neon-cyan);">lan tỏa</strong> linh hoạt trên nhiều nền tảng khác nhau.
+                            </p>
+                        </div>
+                        
+                        <div class="glass-card accent" style="padding: 12px 15px; margin-top: 15px; display: flex; align-items: center; gap: 10px; background: rgba(255, 0, 124, 0.04);">
+                            <i data-lucide="database" class="icon-pink" style="width: 24px; height: 24px; flex-shrink: 0;"></i>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; font-size: 0.8em; color: #fff;">1 Nội Dung Trung Tâm</div>
+                                <div style="color: var(--text-muted); font-size: 0.7em;">(Lõi thông tin gốc ban đầu)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: List of multi-formats -->
+                    <div class="glass-card" style="padding: 20px 24px;">
+                        <h4 style="color: var(--neon-cyan); margin-bottom: 12px;"><i data-lucide="layers" class="icon-cyan" style="width: 20px; height: 20px;"></i> Đa Dạng Định Dạng:</h4>
+                        <ul class="custom-list" style="font-size: 0.8em;">
+                            <li class="fragment">Longform & Bài viết sâu</li>
+                            <li class="fragment">Video ngắn & Podcast âm thanh</li>
+                            <li class="fragment">Infographic & Social Card</li>
+                            <li class="fragment">AI Summary & Chatbot Knowledge Base</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 4 -->
+            <section>
+                <h2>Tại sao báo chí cần Liquid Content?</h2>
+                <h3 style="color: var(--neon-pink); margin-top: -10px; margin-bottom: 15px; font-size: 1.05em; font-weight: 500;">Thói quen tiếp nhận tin tức đã thay đổi hoàn toàn</h3>
+
+                <div class="grid-2" style="margin-top: 15px;">
+                    <div class="glass-card" style="padding: 16px 20px;">
+                        <h4 style="font-size: 0.95em; margin-bottom: 8px;"><i data-lucide="user-x" class="icon-cyan" style="width: 18px; height: 18px;"></i> Người Đọc Ngày Nay:</h4>
+                        <ul class="custom-list" style="font-size: 0.8em;">
+                            <li>Không bắt đầu từ homepage</li>
+                            <li>Không đọc tuần tự từ trên xuống</li>
+                            <li>Không chỉ dừng lại ở đọc chữ</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="glass-card" style="padding: 16px 20px;">
+                        <h4 style="font-size: 0.95em; margin-bottom: 8px;"><i data-lucide="share-2" class="icon-cyan" style="width: 18px; height: 18px;"></i> Họ Đến Từ Khắp Mọi Nơi:</h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px;">
+                            <span class="badge" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">Facebook</span>
+                            <span class="badge" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">TikTok</span>
+                            <span class="badge" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">YouTube</span>
+                            <span class="badge" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">Zalo</span>
+                            <span class="badge" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">Google</span>
+                            <span class="badge active" style="padding: 6px 8px; font-size: 0.65em; justify-content: center;">ChatGPT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quote-glow fragment" style="margin-top: 20px; padding: 12px 20px; background: rgba(255, 0, 124, 0.02); border-color: rgba(255, 0, 124, 0.2);">
+                    <p style="margin: 0; font-size: 0.95em; text-align: center; color: #fff; font-weight: 600;">
+                        "Nội dung phải tìm đến người dùng, thay vì chờ người dùng tìm đến nội dung."
+                    </p>
+                </div>
+            </section>
+
+            <!-- SLIDE 5 -->
+            <section>
+                <h2>Mô hình Liquid Content trong tòa soạn</h2>
+                
+                <!-- Horizontal Process Flow -->
+                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 10px 0 20px 0;">
+                    <div class="badge" style="padding: 6px 12px; font-size: 0.72em;">
+                        <span style="background: var(--neon-cyan); color: #000; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75em; font-weight: 800; margin-right: 6px;">1</span>
+                        Một nguồn dữ liệu
+                    </div>
+                    <span class="arrow-indicator">→</span>
+                    <div class="badge active" style="padding: 6px 12px; font-size: 0.72em;">
+                        <span style="background: var(--neon-cyan); color: #000; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75em; font-weight: 800; margin-right: 6px;">2</span>
+                        Một tuyến nội dung
+                    </div>
+                    <span class="arrow-indicator">→</span>
+                    <div class="badge highlight" style="padding: 6px 12px; font-size: 0.72em;">
+                        <span style="background: var(--neon-pink); color: #fff; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 0.75em; font-weight: 800; margin-right: 6px;">3</span>
+                        Nhiều sản phẩm đầu ra
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: center; padding: 16px 20px;">
+                        <h4 style="font-size: 0.9em; margin-bottom: 8px; color: var(--neon-cyan); display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="play-circle" class="icon-cyan" style="width: 18px; height: 18px;"></i> Ví dụ: Phỏng vấn Chủ tịch Viettel
+                        </h4>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.75em; color: var(--text-muted); line-height: 1.4;">
+                            <div>• Bài báo chính</div>
+                            <div>• Megastory</div>
+                            <div>• Quote card</div>
+                            <div>• Podcast</div>
+                            <div>• Reel / Video ngắn</div>
+                            <div>• AI Summary</div>
+                            <div>• Newsletter</div>
+                        </div>
+                    </div>
+
+                    <a href="https://nhandan.vn/special/chu-tich-viettel-tao-duc-thang-doi-moi-sang-tao/index.html" target="_blank" class="img-container fragment block" style="max-height: 220px; display: flex; align-items: center; justify-content: center;">
+                        <img src="viettel.png" alt="Viettel Case Study" class="slide-img" style="max-height: 220px; object-fit: contain;">
+                    </a>
+                </div>
+            </section>
+
+            <!-- SLIDE 6 -->
+            <section>
+                <div style="text-align: left; font-size: 0.75em; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px;">
+                    <i data-lucide="case-sensitive" class="icon-cyan" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i> Case Study Báo Nhân Dân
+                </div>
+                <h2>Shangri-La 2026 Megastory</h2>
+                
+                <div class="grid-2" style="margin-top: 25px;">
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <a href="https://nhandan.vn/megastory/shangrila2026/" target="_blank" class="img-container fragment block">
+                            <img src="shangrila.png" alt="Shangri-La 2026 Case Study" class="slide-img" style="max-height: 125px; object-fit: cover;">
+                        </a>
+                        <a href="https://nhandan.vn/megastory/shangrila2026/" target="_blank" class="img-container fragment block">
+                            <img src="shangrila 2.png" alt="Shangri-La 2026 Case Study Detail" class="slide-img" style="max-height: 125px; object-fit: cover;">
+                        </a>
+                        <div style="text-align: center; margin-top: 5px;">
+                            <a href="https://nhandan.vn/megastory/shangrila2026/" target="_blank" class="badge active" style="font-size: 0.7em;">
+                                <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Trải nghiệm Megastory
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between; padding: 20px 24px;">
+                        <div>
+                            <h4 style="margin-bottom: 10px;"><i data-lucide="zap" class="icon-cyan" style="width: 20px; height: 20px;"></i> Đỉnh Cao Liquid Content:</h4>
+                            <ul class="custom-list" style="font-size: 0.8em; margin: 0;">
+                                <li>Nội dung chính luận cốt lõi</li>
+                                <li>Multimedia & Storytelling đỉnh cao</li>
+                                <li>Trải nghiệm đọc chuyên biệt, mượt mà</li>
+                                <li>Chế độ hiển thị cá nhân hóa tối đa</li>
+                                <li>Dễ dàng tái sử dụng cho mạng xã hội</li>
+                            </ul>
+                        </div>
+
+                        <div class="quote-glow fragment" style="padding: 10px 15px; font-size: 0.78em; margin-top: 15px;">
+                            Biến một bài phát biểu đơn thuần thành một <strong style="color: var(--neon-cyan);">trải nghiệm tương tác số</strong> toàn diện.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 7 -->
+            <section>
+                <div style="text-align: left; font-size: 0.75em; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px;">
+                    <i data-lucide="case-sensitive" class="icon-cyan" style="width: 16px; height: 16px; vertical-align: middle; margin-right: 5px;"></i> Case Study Báo Nhân Dân
+                </div>
+                <h2>Special Story: Chủ Tịch Viettel - Tào Đức Thắng</h2>
+
+                <div class="grid-2" style="margin-top: 25px;">
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="glass-card" style="padding: 15px 20px;">
+                            <h4 style="font-size: 0.95em; margin-bottom: 8px;"><i data-lucide="sparkles" class="icon-cyan" style="width: 18px; height: 18px;"></i> Điểm Nhấn Công Nghệ:</h4>
+                            <ul class="custom-list" style="font-size: 0.78em; margin: 0;">
+                                <li>Scrollytelling tương tác & Motion Graphic</li>
+                                <li>Visual Storytelling trực quan</li>
+                                <li>Data-driven Journalism (Báo chí dữ liệu)</li>
+                                <li>Thiết kế tối ưu trải nghiệm người dùng (UX)</li>
+                            </ul>
+                        </div>
+
+                        <div class="glass-card accent" style="padding: 15px 20px; background: rgba(255, 0, 124, 0.04);">
+                            <h4 style="font-size: 0.95em; margin-bottom: 8px; color: #fff;"><i data-lucide="heart" class="icon-pink" style="width: 18px; height: 18px;"></i> Giá Trị Cốt Lõi</h4>
+                            <p style="font-size: 0.8em; line-height: 1.4; margin: 0;">
+                                Người đọc không chỉ tiếp nhận thông tin thụ động mà được <strong style="color: var(--neon-pink);">dẫn dắt cảm xúc</strong> xuyên suốt hành trình đọc.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; justify-content: center; gap: 10px;">
+                        <a href="https://nhandan.vn/special/chu-tich-viettel-tao-duc-thang-doi-moi-sang-tao/index.html" target="_blank" class="img-container fragment block">
+                            <img src="Viettel 2.png" alt="Chủ tịch Viettel Case Study" class="slide-img" style="max-height: 220px; object-fit: cover;">
+                        </a>
+                        <div style="text-align: center; margin-top: 5px;">
+                            <a href="https://nhandan.vn/special/chu-tich-viettel-tao-duc-thang-doi-moi-sang-tao/index.html" target="_blank" class="badge active" style="font-size: 0.7em;">
+                                <i data-lucide="external-link" style="width: 14px; height: 14px;"></i> Trải nghiệm tác phẩm
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 8 -->
+            <section>
+                <h2>Chuyển đổi số báo chí không phải là mua công nghệ</h2>
+                <h3 style="color: var(--neon-pink); margin-top: -15px;">Đó là sự thay đổi toàn diện về văn hóa tòa soạn</h3>
+                
+                <div style="display: flex; justify-content: center; gap: 15px; margin: 45px 0 35px;">
+                    <span class="badge active">Workflow mới</span>
+                    <span class="badge active">Mindset số</span>
+                    <span class="badge active">Culture thích ứng</span>
+                    <span class="badge active">Data định hướng</span>
+                </div>
+
+                <div class="tech-formula fragment">
+                    <span class="formula-term">Con người</span>
+                    <span class="formula-operator">+</span>
+                    <span class="formula-term">Quy trình</span>
+                    <span class="formula-operator">+</span>
+                    <span class="formula-term">Dữ liệu</span>
+                    <span class="formula-operator">+</span>
+                    <span class="formula-term" style="color: var(--neon-cyan); border-color: var(--neon-cyan);">Công nghệ</span>
+                    <span class="formula-operator">=</span>
+                    <span class="formula-term result">Chuyển Đổi Số Thực Thụ</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 9 -->
+            <section>
+                <h2>AI đang thay đổi tòa soạn ra sao?</h2>
+                
+                <div class="grid-2" style="margin-top: 40px;">
+                    <div class="glass-card">
+                        <h4><i data-lucide="wrench" class="icon-cyan" style="width: 20px; height: 20px;"></i> Trợ thủ đắc lực:</h4>
+                        <div style="display: grid; grid-template-columns: 1fr; gap: 10px; font-size: 0.8em;">
+                            <div style="display:flex; align-items:center; gap:10px;"><i data-lucide="check-circle-2" class="icon-cyan" style="width:16px;"></i> Gợi ý tiêu đề thu hút</div>
+                            <div style="display:flex; align-items:center; gap:10px;"><i data-lucide="check-circle-2" class="icon-cyan" style="width:16px;"></i> Tự động tóm tắt & dịch thuật</div>
+                            <div style="display:flex; align-items:center; gap:10px;"><i data-lucide="check-circle-2" class="icon-cyan" style="width:16px;"></i> Chuyển văn bản thành Audio</div>
+                            <div style="display:flex; align-items:center; gap:10px;"><i data-lucide="check-circle-2" class="icon-cyan" style="width:16px;"></i> Sinh Infographic / Gợi ý SEO</div>
+                            <div style="display:flex; align-items:center; gap:10px;"><i data-lucide="check-circle-2" class="icon-cyan" style="width:16px;"></i> Phân tích dữ liệu độc giả</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                        <div style="position: relative; width: 180px; height: 180px;">
+                            <!-- Glowing outer ring -->
+                            <div style="position: absolute; inset: 0; border-radius: 50%; border: 2px dashed var(--neon-cyan); animation: spin 20s linear infinite;"></div>
+                            <!-- Card body -->
+                            <div style="position: absolute; inset: 10px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 0 30px rgba(0, 242, 254, 0.15);">
+                                <i data-lucide="compass" class="icon-cyan" style="width: 32px; height: 32px; margin-bottom: 5px;"></i>
+                                <span style="font-size: 0.75em; color: var(--text-muted); text-transform: uppercase;">AI trở thành</span>
+                                <span style="font-size: 1.25em; font-weight: 800; color: #fff;">CO-PILOT</span>
+                                <span style="font-size: 0.75em; color: var(--text-muted);">của nhà báo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 10 -->
+            <section>
+                <h2>Từ Generative AI đến Agentic AI</h2>
+                <p style="color: var(--text-muted); font-size: 0.85em; margin-top: -10px;">Bước nhảy vọt tiếp theo của công nghệ trí tuệ nhân tạo</p>
+                
+                <div class="grid-2" style="margin-top: 45px;">
+                    <div class="glass-card" style="opacity: 0.8;">
+                        <h4 style="color: var(--text-muted);"><i data-lucide="message-square" style="width: 20px; height: 20px;"></i> Generative AI (Hỗ trợ)</h4>
+                        <ul class="custom-list" style="font-size: 0.85em;">
+                            <li>Trả lời các câu hỏi được đưa ra</li>
+                            <li>Tạo văn bản, hình ảnh theo prompt</li>
+                            <li style="color: var(--text-muted);">Cần con người giám sát từng bước</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card accent">
+                        <h4 style="color: var(--neon-pink);"><i data-lucide="bot" class="icon-pink" style="width: 20px; height: 20px;"></i> Agentic AI (Chủ động)</h4>
+                        <ul class="custom-list accent" style="font-size: 0.85em;">
+                            <li>Tự lập kế hoạch thực hiện mục tiêu</li>
+                            <li>Tự phối hợp giữa các Agent khác</li>
+                            <li>Tự thực hiện chuỗi nhiệm vụ phức tạp</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="fragment" style="margin-top: 40px; display: flex; justify-content: center; align-items: center; gap: 20px; font-size: 1.1em; font-weight: 700;">
+                    <span style="color: var(--text-muted);">ChatGPT</span>
+                    <span style="color: var(--neon-cyan);">→</span>
+                    <span style="color: var(--neon-cyan); text-shadow: 0 0 10px rgba(0, 242, 254, 0.4);">AI Agent</span>
+                    <span style="color: var(--neon-pink);">→</span>
+                    <span style="color: var(--neon-pink); text-shadow: 0 0 10px rgba(255, 0, 124, 0.4);">AI Workforce</span>
+                </div>
+            </section>
+
+            <!-- SLIDE 11 -->
+            <section>
+                <h2>AGENTIC NEWSROOM</h2>
+                <h3 style="color: var(--neon-pink); margin-top: -15px;">Mô hình tòa soạn tương lai tự vận hành</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin: 40px 0;">
+                    <div class="glass-card fragment" style="padding: 15px; text-align: center;">
+                        <i data-lucide="search" class="icon-cyan" style="width:24px; height:24px; margin-bottom:10px;"></i>
+                        <div style="font-size: 0.75em; font-weight:700; color:#fff;">Research Agent</div>
+                        <div style="font-size: 0.6em; color:var(--text-muted); margin-top:5px;">Tìm kiếm tài liệu</div>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px; text-align: center;">
+                        <i data-lucide="shield-check" class="icon-cyan" style="width:24px; height:24px; margin-bottom:10px;"></i>
+                        <div style="font-size: 0.75em; font-weight:700; color:#fff;">Fact-check Agent</div>
+                        <div style="font-size: 0.6em; color:var(--text-muted); margin-top:5px;">Kiểm chứng số liệu</div>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px; text-align: center;">
+                        <i data-lucide="search-code" class="icon-cyan" style="width:24px; height:24px; margin-bottom:10px;"></i>
+                        <div style="font-size: 0.75em; font-weight:700; color:#fff;">SEO Agent</div>
+                        <div style="font-size: 0.6em; color:var(--text-muted); margin-top:5px;">Tối ưu hóa tìm kiếm</div>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px; text-align: center;">
+                        <i data-lucide="share" class="icon-cyan" style="width:24px; height:24px; margin-bottom:10px;"></i>
+                        <div style="font-size: 0.75em; font-weight:700; color:#fff;">Social Agent</div>
+                        <div style="font-size: 0.6em; color:var(--text-muted); margin-top:5px;">Xuất bản đa kênh</div>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px; text-align: center;">
+                        <i data-lucide="bar-chart-3" class="icon-cyan" style="width:24px; height:24px; margin-bottom:10px;"></i>
+                        <div style="font-size: 0.75em; font-weight:700; color:#fff;">Analytics Agent</div>
+                        <div style="font-size: 0.6em; color:var(--text-muted); margin-top:5px;">Phân tích độc giả</div>
+                    </div>
+                </div>
+
+                <div class="quote-glow fragment" style="margin-top: 30px;">
+                    <div style="display: flex; gap: 15px; align-items: center; justify-content: center;">
+                        <i data-lucide="user-check" class="icon-cyan" style="width: 24px; height: 24px;"></i>
+                        <span style="font-size: 0.95em;">Nhà báo chuyển vai trò: Từ <strong style="color:var(--neon-cyan);">Người sản xuất nội dung</strong> → <strong style="color:var(--neon-pink);">Người chỉ huy hệ sinh thái AI</strong></span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 12 -->
+            <section>
+                <h2>Kịch bản ứng dụng tại Báo Nhân Dân</h2>
+                <h3 style="color: var(--neon-pink); margin-top: -15px;">Khi có bài phát biểu của lãnh đạo</h3>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 35px;">
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 1</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Tóm tắt nội dung cốt lõi</p>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 2</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Sinh timeline sự kiện</p>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 3</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Sinh dữ liệu infographic</p>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 4</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Tạo mẫu social card</p>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 5</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Đề xuất kịch bản video ngắn</p>
+                    </div>
+                    <div class="glass-card fragment" style="padding: 15px 20px;">
+                        <span style="color: var(--neon-cyan); font-weight: 700; font-size: 0.8em; text-transform: uppercase;">Agent 6</span>
+                        <p style="margin: 5px 0 0; font-size: 0.8em; color: #fff;">Đề xuất kịch bản podcast</p>
+                    </div>
+                </div>
+
+                <div class="fragment" style="margin-top: 35px; text-align: center;">
+                    <span class="badge highlight" style="font-size: 0.9em; padding: 12px 30px;">
+                        <i data-lucide="alarm-clock" style="width: 20px; height: 20px;"></i> Tất cả diễn ra tự động chỉ trong vài phút!
+                    </span>
+                </div>
+            </section>
+
+            <!-- SLIDE 13 -->
+            <section>
+                <h2>TÒA SOẠN AI-FIRST</h2>
+                <h3 style="color: var(--neon-pink); margin-top: -15px;">Sự hợp tác hoàn hảo giữa con người và trí tuệ nhân tạo</h3>
+                
+                <div class="grid-2" style="margin-top: 40px; align-items: center;">
+                    <div class="glass-card" style="padding: 25px;">
+                        <div style="display: flex; flex-direction: column; gap: 15px; font-weight: 600; font-size: 0.9em;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div class="step-num">1</div> Phóng viên & Biên tập viên
+                            </div>
+                            <div style="text-align: center; color: var(--neon-cyan); font-size: 0.9em; margin: -5px 0;">↕</div>
+                            <div style="display: flex; align-items: center; gap: 15px; background: rgba(0, 242, 254, 0.08); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(0, 242, 254, 0.2);">
+                                <div class="step-num" style="background: var(--grad-primary);">2</div> Hệ thống AI Agents hỗ trợ
+                            </div>
+                            <div style="text-align: center; color: var(--neon-cyan); font-size: 0.9em; margin: -5px 0;">↕</div>
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <div class="step-num">3</div> CMS & Audience Data Platform
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card accent" style="text-align: center; display: flex; flex-direction: column; justify-content: center; height: 100%;">
+                        <i data-lucide="line-chart" class="icon-pink" style="width: 45px; height: 45px; margin: 0 auto 15px;"></i>
+                        <h4 style="justify-content: center; color: #fff; margin-bottom: 10px;">Quyết định thông minh</h4>
+                        <p style="margin: 0; font-size: 0.95em; line-height: 1.6;">
+                            Mọi quyết định từ nội dung, cách phân phối đến điểm chạm độc giả đều <strong style="color: var(--neon-pink);">dựa trên dữ liệu thời gian thực</strong>.
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 14 -->
+            <section>
+                <h2>Thách thức lớn nhất</h2>
+                <h3 style="color: var(--text-muted); margin-top: -15px;">Không nằm ở công nghệ, mà nằm ở con người</h3>
+                
+                <div class="grid-2" style="margin-top: 40px; align-items: center;">
+                    <div class="glass-card">
+                        <h4><i data-lucide="shield-alert" class="icon-cyan" style="width: 20px; height: 20px;"></i> Những Điểm Cần Giải Quyết:</h4>
+                        <ul class="custom-list">
+                            <li>Chất lượng nguồn dữ liệu đầu vào</li>
+                            <li>Năng lực số của đội ngũ phóng viên</li>
+                            <li>Tư duy đổi mới của ban lãnh đạo</li>
+                            <li>Đạo đức AI & bản quyền báo chí</li>
+                            <li>Quy trình kiểm chứng thông tin (Fact-check)</li>
+                        </ul>
+                    </div>
+
+                    <div class="glass-card accent" style="border-left-color: var(--neon-pink); padding: 35px;">
+                        <i data-lucide="users" class="icon-pink" style="width: 40px; height: 40px; margin-bottom: 15px;"></i>
+                        <p style="font-size: 1.05em; font-weight: 600; line-height: 1.6; color: #fff; margin: 0;">
+                            "AI không thay thế nhà báo. Nhưng nhà báo biết sử dụng AI sẽ thay thế nhà báo không biết sử dụng."
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SLIDE 15 -->
+            <section data-transition="zoom">
+                <h2>TƯƠNG LAI CỦA BÁO CHÍ</h2>
+                
+                <div class="grid-2" style="margin-top: 35px;">
+                    <div class="glass-card" style="padding: 20px 25px;">
+                        <h4 style="color: var(--neon-cyan); margin-bottom: 8px;"><i data-lucide="droplet" class="icon-cyan" style="width:18px;"></i> Liquid Content</h4>
+                        <span style="font-size: 0.8em; color: var(--text-muted);">→ Nội dung linh hoạt, không giới hạn định dạng và nền tảng</span>
+                    </div>
+                    <div class="glass-card" style="padding: 20px 25px;">
+                        <h4 style="color: var(--neon-cyan); margin-bottom: 8px;"><i data-lucide="transform" class="icon-cyan" style="width:18px;"></i> Digital Transformation</h4>
+                        <span style="font-size: 0.8em; color: var(--text-muted);">→ Tòa soạn số với quy trình vận hành tinh gọn, thông suốt</span>
+                    </div>
+                    <div class="glass-card" style="padding: 20px 25px;">
+                        <h4 style="color: var(--neon-cyan); margin-bottom: 8px;"><i data-lucide="activity" class="icon-cyan" style="width:18px;"></i> Agentic AI</h4>
+                        <span style="font-size: 0.8em; color: var(--text-muted);">→ Tòa soạn thông minh tự động hóa, tăng tốc sản xuất</span>
+                    </div>
+                    <div class="glass-card accent" style="padding: 20px 25px;">
+                        <h4 style="color: var(--neon-pink); margin-bottom: 8px;"><i data-lucide="heart-handshake" class="icon-pink" style="width:18px;"></i> Human Journalism</h4>
+                        <span style="font-size: 0.8em; color: var(--text-muted); font-weight: 500;">→ Giá trị cốt lõi vẫn luôn là tính nhân văn và đạo đức con người</span>
+                    </div>
+                </div>
+
+                <div class="quote-glow fragment" style="margin-top: 30px; background: rgba(0, 242, 254, 0.05);">
+                    <p style="margin: 0; font-size: 0.95em; text-align: center; font-style: italic; line-height: 1.5;">
+                        "Trong kỷ nguyên AI, lợi thế cạnh tranh của báo chí không nằm ở việc tạo ra nhiều nội dung hơn, mà nằm ở việc <strong style="color: var(--neon-cyan);">tạo ra nội dung đáng tin cậy hơn, sâu sắc hơn và được phân phối thông minh hơn</strong>."
+                    </p>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Reveal.js core JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.6.1/reveal.min.js"></script>
+    <script>
+        Reveal.initialize({
+            hash: true,
+            controls: true,
+            progress: true,
+            center: true,
+            transition: 'convex', // none/fade/slide/convex/concave/zoom
+            backgroundTransition: 'zoom',
+            slideNumber: 'c/t',
+            width: 1150,
+            height: 820,
+            margin: 0.04
+        });
+        
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
